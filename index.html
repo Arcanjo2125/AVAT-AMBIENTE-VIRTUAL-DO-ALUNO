@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- ===== SEGURANÇA =====
+     CSP: só permite scripts do próprio site (sem scripts inline/eval),
+     ícones apenas do CDN jsDelivr, bloqueia plugins, <base> e envio de
+     formulários para fora. Cabeçalhos extras (HSTS, X-Frame-Options...)
+     ficam em .htaccess / _headers, pois não funcionam via <meta>. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex, nofollow">
+<title>AVAT</title>
+<!-- Versão fixada + Subresource Integrity: o navegador recusa o arquivo se ele for adulterado no CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.54.0/dist/tabler-icons.min.css" integrity="sha384-YRcXfOeOg/28zO2IxUKOcO4/UX8jHYQ/BahCaxRjqZD0TZhFtQJ6hiMJW3MhmVFd" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<button type="button" id="back-top" data-action="back-top" title="Voltar ao topo" aria-label="Voltar ao topo">
+  <i class="ti ti-arrow-up"></i>
+</button>
+
+<div class="avat-shell">
+
+<!-- NAVEGAÇÃO ENTRE TELAS (apenas para esta demonstração) -->
+<div class="avat-nav">
+  <button type="button" data-show="login" id="nav-login" class="active">Login</button>
+  <button type="button" data-show="home" id="nav-home">Home</button>
+  <button type="button" data-show="disciplinas" id="nav-disciplinas">Disciplinas</button>
+  <button type="button" data-show="notas" id="nav-notas">Notas</button>
+  <button type="button" data-show="frequencia" id="nav-frequencia">Frequência</button>
+  <button type="button" data-show="horarios" id="nav-horarios">Horários</button>
+  <button type="button" data-show="biblioteca" id="nav-biblioteca">Biblioteca</button>
+  <button type="button" data-show="docs" id="nav-docs">Documentos</button>
+  <button type="button" data-show="calendario" id="nav-calendario">Calendário</button>
+  <button type="button" data-show="desempenho" id="nav-desempenho">Desempenho</button>
+  <button type="button" data-show="perfil" id="nav-perfil">Perfil</button>
+  <button type="button" data-show="carteira" id="nav-carteira">Carteira</button>
+  <button type="button" data-show="notificacoes" id="nav-notificacoes">Notificações</button>
+  <button type="button" data-show="professor" id="nav-professor">Área do Professor</button>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div class="screen active" id="screen-login">
+  <div class="login-wrap">
+    <div class="avat-logo">
+      <div class="avat-logo-mark">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h1>AVAT</h1>
+    </div>
+    <p class="login-subtitle">Ambiente Virtual do Aluno Técnico</p>
+    <div class="login-btns">
+      <button class="role-btn selected" type="button" data-role="aluno">
+        <i class="ti ti-school"></i> Sou Aluno
+      </button>
+      <button class="role-btn" type="button" data-role="professor">
+        <i class="ti ti-chalkboard"></i> Sou Professor
+      </button>
+    </div>
+    <form class="login-form" id="login-form" autocomplete="on" novalidate>
+      <div>
+        <label id="campo1-label" for="campo1">CPF</label>
+        <input type="text" id="campo1" name="usuario" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      </div>
+      <div>
+        <label for="senha">Senha</label>
+        <input type="password" id="senha" name="senha" placeholder="••••••••" minlength="8" maxlength="128" autocomplete="current-password" required>
+      </div>
+      <p class="login-error" id="login-error" role="alert" aria-live="polite"></p>
+      <button type="submit" class="btn-enter">Entrar</button>
+      <p class="forgot">Esqueci minha senha</p>
+    </form>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="screen" id="screen-home">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-search">
+      <i class="ti ti-search"></i>
+      <input type="search" maxlength="100" autocomplete="off" placeholder="Pesquisar disciplina, documento ou conteúdo...">
+    </div>
+    <div class="header-menu">
+      <button type="button" class="active">Início</button>
+      <button type="button" data-show="disciplinas">Disciplinas</button>
+      <button type="button" data-show="notas">Notas</button>
+      <button type="button" data-show="docs">Documentos</button>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+        <i class="ti ti-moon"></i>
+      </button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações">
+        <i class="ti ti-bell"></i><span class="notif-dot"></span>
+      </button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="welcome-banner">
+      <div>
+        <h3>Bem-vindo(a), Lucas Gonçalves!</h3>
+        <p>Engenharia de Software · 3º Período</p>
+        <p style="margin-top:6px;font-size:12px;color:rgba(255,255,255,.65);">✨ Continue se dedicando — cada aula é um passo a mais!</p>
+      </div>
+      <div class="welcome-badge">
+        <p>Semestre atual</p>
+        <span>2025.1</span>
+      </div>
+    </div>
+
+    <div class="section-title">Mural de Novidades <a href="#">ver todos</a></div>
+    <div class="mural-scroll">
+      <div class="mural-item purple"><span class="tag purple">Estágio</span><h4>Vagas de Estágio em TI</h4><p>5 novas oportunidades para alunos de ADS e Sistemas</p></div>
+      <div class="mural-item green"><span class="tag green">Evento</span><h4>Semana da Tecnologia</h4><p>22 a 26 de julho — palestras, workshops e hackathon</p></div>
+      <div class="mural-item amber"><span class="tag amber">Provas</span><h4>Semana de Avaliações AV2</h4><p>28 jul – 02 ago · confira seu cronograma</p></div>
+      <div class="mural-item purple"><span class="tag purple">Curso</span><h4>Certificação Microsoft</h4><p>Inscrições abertas — Azure Fundamentals gratuito</p></div>
+      <div class="mural-item green"><span class="tag green">Comunicado</span><h4>Recesso de Julho</h4><p>De 15 a 19 de julho sem aulas presenciais</p></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-calendar-event"></i> Próximos eventos</div>
+        <div class="event-item"><div class="event-date"><span class="day">28</span><span class="month">jul</span></div><div class="event-info"><h4>AV2 — Banco de Dados</h4><p>Sala 301 · 19h00</p></div></div>
+        <div class="event-item"><div class="event-date"><span class="day">30</span><span class="month">jul</span></div><div class="event-info"><h4>Entrega de Projeto — LP</h4><p>Via plataforma · até 23h59</p></div></div>
+        <div class="event-item"><div class="event-date"><span class="day">02</span><span class="month">ago</span></div><div class="event-info"><h4>AV2 — Engenharia de Software</h4><p>Sala 205 · 20h00</p></div></div>
+        <div class="event-item"><div class="event-date"><span class="day">10</span><span class="month">ago</span></div><div class="event-info"><h4>Encerramento do Período</h4><p>Evento institucional</p></div></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-speakerphone"></i> Últimos avisos</div>
+        <div class="aviso-item"><div class="aviso-dot"></div><div class="aviso-info"><h4>Alteração de horário — Redes</h4><p>Prof. Marcos · 10 min atrás</p></div></div>
+        <div class="aviso-item"><div class="aviso-dot" style="background:#FB923C"></div><div class="aviso-info"><h4>Material AV2 disponível em BD</h4><p>Prof. Carla · ontem</p></div></div>
+        <div class="aviso-item"><div class="aviso-dot" style="background:var(--avat-purple)"></div><div class="aviso-info"><h4>Solicitação de documentos — prazo</h4><p>Coordenação · 2 dias atrás</p></div></div>
+        <div class="aviso-item"><div class="aviso-dot"></div><div class="aviso-info"><h4>Calendário atualizado 2025.2</h4><p>Secretaria · 3 dias atrás</p></div></div>
+        <div class="aviso-item"><div class="aviso-dot" style="background:var(--avat-purple)"></div><div class="aviso-info"><h4>Workshop de Python — vagas abertas</h4><p>Extensão · 5 dias atrás</p></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Acesso rápido</div>
+    <div class="grid-4">
+      <div class="quick-card" data-show="disciplinas"><i class="ti ti-books"></i><span>Disciplinas</span></div>
+      <div class="quick-card" data-show="biblioteca"><i class="ti ti-book"></i><span>Biblioteca</span></div>
+      <div class="quick-card" data-show="horarios"><i class="ti ti-clock"></i><span>Horários</span></div>
+      <div class="quick-card" data-show="docs"><i class="ti ti-file-text"></i><span>Documentos</span></div>
+      <div class="quick-card" data-show="carteira"><i class="ti ti-id"></i><span>Carteira Estudantil</span></div>
+      <div class="quick-card" data-show="notas"><i class="ti ti-chart-bar"></i><span>Notas</span></div>
+      <div class="quick-card" data-show="frequencia"><i class="ti ti-user-check"></i><span>Frequência</span></div>
+      <div class="quick-card" data-show="calendario"><i class="ti ti-calendar"></i><span>Calendário</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DISCIPLINAS ===== -->
+<div class="screen" id="screen-disciplinas">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-search"><i class="ti ti-search"></i><input type="search" maxlength="100" autocomplete="off" placeholder="Pesquisar disciplinas..."></div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i><span class="notif-dot"></span></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Disciplinas</span></div>
+    <div class="section-title">Minhas Disciplinas — 3º Período</div>
+    <div class="grid-3">
+      <div class="disc-card"><div class="disc-card-header" style="background:linear-gradient(135deg,#6C63FF,#9B8FFF)"><i class="ti ti-database"></i></div><div class="disc-card-body"><h4>Banco de Dados</h4><p>Prof. Carla Oliveira</p><button type="button" class="disc-card-btn">Acessar</button></div></div>
+      <div class="disc-card"><div class="disc-card-header" style="background:linear-gradient(135deg,#3DDC97,#0F6E56)"><i class="ti ti-code"></i></div><div class="disc-card-body"><h4>Linguagem de Programação</h4><p>Prof. Rafael Lima</p><button type="button" class="disc-card-btn">Acessar</button></div></div>
+      <div class="disc-card"><div class="disc-card-header" style="background:linear-gradient(135deg,#FB923C,#C2410C)"><i class="ti ti-topology-star"></i></div><div class="disc-card-body"><h4>Redes de Computadores</h4><p>Prof. Marcos Vieira</p><button type="button" class="disc-card-btn">Acessar</button></div></div>
+      <div class="disc-card"><div class="disc-card-header" style="background:linear-gradient(135deg,#60A5FA,#1D4ED8)"><i class="ti ti-sitemap"></i></div><div class="disc-card-body"><h4>Engenharia de Software</h4><p>Prof. Ana Costa</p><button type="button" class="disc-card-btn">Acessar</button></div></div>
+      <div class="disc-card"><div class="disc-card-header" style="background:linear-gradient(135deg,#A78BFA,#6D28D9)"><i class="ti ti-math"></i></div><div class="disc-card-body"><h4>Matemática Discreta</h4><p>Prof. Henrique Sousa</p><button type="button" class="disc-card-btn">Acessar</button></div></div>
+      <div class="disc-card"><div class="disc-card-header" style="background:linear-gradient(135deg,#F472B6,#9D174D)"><i class="ti ti-users"></i></div><div class="disc-card-body"><h4>Gestão de Projetos</h4><p>Prof. Patrícia Nunes</p><button type="button" class="disc-card-btn">Acessar</button></div></div>
+    </div>
+
+    <div class="section-title">Banco de Dados — Conteúdo por Módulo</div>
+    <div class="card">
+      <div style="margin-bottom:10px;">
+        <div style="background:var(--avat-purple);color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;margin-bottom:8px;">Módulo 1 — Introdução a Banco de Dados</div>
+        <div style="padding:0 8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--avat-border);font-size:13px;">
+            <span><i class="ti ti-file-text" style="color:var(--avat-purple);margin-right:6px;"></i>Aula 01 — Conceitos fundamentais</span>
+            <div style="display:flex;gap:6px;"><span class="tag purple">PDF</span><span class="tag green">Vídeo</span><span class="tag amber">Exercício</span></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--avat-border);font-size:13px;">
+            <span><i class="ti ti-file-text" style="color:var(--avat-purple);margin-right:6px;"></i>Aula 02 — Modelo Entidade-Relacionamento</span>
+            <div style="display:flex;gap:6px;"><span class="tag purple">PDF</span><span class="tag green">Vídeo</span></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:13px;">
+            <span><i class="ti ti-file-text" style="color:var(--avat-purple);margin-right:6px;"></i>Aula 03 — SQL Básico</span>
+            <div style="display:flex;gap:6px;"><span class="tag purple">PDF</span><span class="tag green">Vídeo</span><span class="tag amber">Exercício</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="background:var(--avat-purple);color:#fff;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;margin-bottom:8px;">Módulo 2 — SQL Avançado</div>
+        <div style="padding:0 8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:13px;border-bottom:1px solid var(--avat-border);">
+            <span><i class="ti ti-file-text" style="color:var(--avat-purple);margin-right:6px;"></i>Aula 04 — Joins e subconsultas</span>
+            <div style="display:flex;gap:6px;"><span class="tag purple">PDF</span><span class="tag amber">Exercício</span></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;font-size:13px;">
+            <span><i class="ti ti-lock" style="color:var(--avat-text-muted);margin-right:6px;"></i>Aula 05 — Transações e índices <span style="font-size:10px;color:var(--avat-text-muted);">(em breve)</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTAS ===== -->
+<div class="screen" id="screen-notas">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i><span class="notif-dot"></span></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Notas</span></div>
+    <div class="section-title">Notas — 2025.1</div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="avat-table">
+        <thead><tr><th>Disciplina</th><th>AV1</th><th>AV2</th><th>AV3</th><th>Trabalho</th><th>Projeto</th><th>Média Final</th></tr></thead>
+        <tbody>
+          <tr><td>Banco de Dados</td><td>8,5</td><td>—</td><td>—</td><td>9,0</td><td>—</td><td><span class="nota-badge nota-ok">8,8</span></td></tr>
+          <tr><td>Linguagem de Prog.</td><td>7,0</td><td>—</td><td>—</td><td>8,5</td><td>9,0</td><td><span class="nota-badge nota-ok">8,2</span></td></tr>
+          <tr><td>Redes de Computadores</td><td>6,0</td><td>—</td><td>—</td><td>7,0</td><td>—</td><td><span class="nota-badge nota-warn">6,5</span></td></tr>
+          <tr><td>Engenharia de Software</td><td>9,0</td><td>—</td><td>—</td><td>9,5</td><td>8,0</td><td><span class="nota-badge nota-ok">8,8</span></td></tr>
+          <tr><td>Matemática Discreta</td><td>5,5</td><td>—</td><td>—</td><td>6,0</td><td>—</td><td><span class="nota-badge nota-warn">5,8</span></td></tr>
+          <tr><td>Gestão de Projetos</td><td>8,0</td><td>—</td><td>—</td><td>8,0</td><td>9,5</td><td><span class="nota-badge nota-ok">8,5</span></td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:10px;padding:10px;background:var(--avat-purple-light);border-radius:8px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:13px;color:var(--avat-purple-dark);font-weight:600;">Média Geral do Período</span>
+        <span style="font-size:20px;font-weight:600;color:var(--avat-purple);">7,8</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FREQUÊNCIA ===== -->
+<div class="screen" id="screen-frequencia">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Frequência</span></div>
+    <div class="section-title">Frequência por Disciplina</div>
+    <div class="card">
+      <div class="prog-wrap"><div class="prog-label"><span>Banco de Dados</span><span style="color:var(--avat-purple);font-weight:600;">92%</span></div><div class="prog-bar"><div class="prog-fill" style="width:92%;background:var(--avat-purple)"></div></div><div style="font-size:11px;color:var(--avat-text-muted);margin-top:2px;">23 presenças · 2 faltas</div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Linguagem de Programação</span><span style="color:var(--avat-green);font-weight:600;">96%</span></div><div class="prog-bar"><div class="prog-fill" style="width:96%;background:var(--avat-green)"></div></div><div style="font-size:11px;color:var(--avat-text-muted);margin-top:2px;">24 presenças · 1 falta</div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Redes de Computadores</span><span style="color:#FB923C;font-weight:600;">76%</span></div><div class="prog-bar"><div class="prog-fill" style="width:76%;background:#FB923C"></div></div><div style="font-size:11px;color:#C2410C;margin-top:2px;">⚠ 19 presenças · 6 faltas · Atenção ao limite de 75%</div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Engenharia de Software</span><span style="color:var(--avat-purple);font-weight:600;">88%</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--avat-purple)"></div></div><div style="font-size:11px;color:var(--avat-text-muted);margin-top:2px;">22 presenças · 3 faltas</div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Matemática Discreta</span><span style="color:var(--avat-green);font-weight:600;">100%</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--avat-green)"></div></div><div style="font-size:11px;color:var(--avat-text-muted);margin-top:2px;">25 presenças · 0 faltas</div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Gestão de Projetos</span><span style="color:var(--avat-purple);font-weight:600;">84%</span></div><div class="prog-bar"><div class="prog-fill" style="width:84%;background:var(--avat-purple)"></div></div><div style="font-size:11px;color:var(--avat-text-muted);margin-top:2px;">21 presenças · 4 faltas</div></div>
+      <div style="margin-top:12px;padding:10px;background:var(--avat-purple-light);border-radius:8px;display:flex;justify-content:space-between;">
+        <span style="font-size:13px;color:var(--avat-purple-dark);font-weight:600;">Frequência geral</span>
+        <span style="font-size:18px;font-weight:600;color:var(--avat-purple);">89,3%</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HORÁRIOS ===== -->
+<div class="screen" id="screen-horarios">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Horários</span></div>
+    <div class="section-title">Grade de Horários — 3º Período</div>
+    <div class="card" style="overflow-x:auto;">
+      <div class="grade-grid">
+        <div class="grade-cell header">Horário</div>
+        <div class="grade-cell header">Segunda</div>
+        <div class="grade-cell header">Terça</div>
+        <div class="grade-cell header">Quarta</div>
+        <div class="grade-cell header">Quinta</div>
+        <div class="grade-cell header">Sexta</div>
+        <div class="grade-cell header">Sábado</div>
+        <div class="grade-cell time-col">19h00</div>
+        <div class="grade-cell filled">Banco de Dados<br><span style="font-size:9px;">Prof. Carla</span></div>
+        <div class="grade-cell"></div>
+        <div class="grade-cell filled">Eng. de SW<br><span style="font-size:9px;">Prof. Ana</span></div>
+        <div class="grade-cell"></div>
+        <div class="grade-cell filled">LP<br><span style="font-size:9px;">Prof. Rafael</span></div>
+        <div class="grade-cell"></div>
+        <div class="grade-cell time-col">20h00</div>
+        <div class="grade-cell filled">Banco de Dados<br><span style="font-size:9px;">Prof. Carla</span></div>
+        <div class="grade-cell filled">Redes<br><span style="font-size:9px;">Prof. Marcos</span></div>
+        <div class="grade-cell filled">Eng. de SW<br><span style="font-size:9px;">Prof. Ana</span></div>
+        <div class="grade-cell filled">Mat. Discreta<br><span style="font-size:9px;">Prof. Henrique</span></div>
+        <div class="grade-cell filled">LP<br><span style="font-size:9px;">Prof. Rafael</span></div>
+        <div class="grade-cell filled">Gestão Proj.<br><span style="font-size:9px;">Prof. Patrícia</span></div>
+        <div class="grade-cell time-col">21h00</div>
+        <div class="grade-cell"></div>
+        <div class="grade-cell filled">Redes<br><span style="font-size:9px;">Prof. Marcos</span></div>
+        <div class="grade-cell"></div>
+        <div class="grade-cell filled">Mat. Discreta<br><span style="font-size:9px;">Prof. Henrique</span></div>
+        <div class="grade-cell"></div>
+        <div class="grade-cell filled">Gestão Proj.<br><span style="font-size:9px;">Prof. Patrícia</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BIBLIOTECA ===== -->
+<div class="screen" id="screen-biblioteca">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-search"><i class="ti ti-search"></i><input type="search" maxlength="100" autocomplete="off" placeholder="Pesquisar livros e materiais..."></div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Biblioteca</span></div>
+    <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;">
+      <button type="button" style="padding:6px 16px;border-radius:20px;border:none;background:var(--avat-purple);color:#fff;font-size:13px;cursor:pointer;">Todos</button>
+      <button type="button" style="padding:6px 16px;border-radius:20px;border:1px solid var(--avat-input-border);background:var(--avat-card-bg);color:var(--avat-text-muted);font-size:13px;cursor:pointer;">Tecnologia</button>
+      <button type="button" style="padding:6px 16px;border-radius:20px;border:1px solid var(--avat-input-border);background:var(--avat-card-bg);color:var(--avat-text-muted);font-size:13px;cursor:pointer;">Administração</button>
+      <button type="button" style="padding:6px 16px;border-radius:20px;border:1px solid var(--avat-input-border);background:var(--avat-card-bg);color:var(--avat-text-muted);font-size:13px;cursor:pointer;">Matemática</button>
+      <button type="button" style="padding:6px 16px;border-radius:20px;border:1px solid var(--avat-input-border);background:var(--avat-card-bg);color:var(--avat-text-muted);font-size:13px;cursor:pointer;">Português</button>
+    </div>
+    <div class="section-title">Materiais disponíveis</div>
+    <div class="grid-2">
+      <div class="livro-card"><div class="livro-thumb" style="background:var(--avat-purple-light)"><i class="ti ti-database" style="font-size:20px;color:var(--avat-purple);"></i></div><div class="livro-info"><h4>Sistemas de Banco de Dados</h4><p>Navathe & Ramez · PDF · 7ª ed.</p><span class="tag purple">Tecnologia</span></div></div>
+      <div class="livro-card"><div class="livro-thumb" style="background:var(--avat-green-light)"><i class="ti ti-code" style="font-size:20px;color:#0F6E56;"></i></div><div class="livro-info"><h4>Introdução à Programação</h4><p>Sebesta · PDF · 12ª ed.</p><span class="tag green">Tecnologia</span></div></div>
+      <div class="livro-card"><div class="livro-thumb" style="background:rgba(251,191,36,0.15)"><i class="ti ti-math" style="font-size:20px;color:#854F0B;"></i></div><div class="livro-info"><h4>Matemática Discreta e suas Aplicações</h4><p>Rosen · PDF · 7ª ed.</p><span class="tag amber">Matemática</span></div></div>
+      <div class="livro-card"><div class="livro-thumb" style="background:var(--avat-purple-light)"><i class="ti ti-sitemap" style="font-size:20px;color:var(--avat-purple);"></i></div><div class="livro-info"><h4>Engenharia de Software</h4><p>Pressman · PDF · 8ª ed.</p><span class="tag purple">Tecnologia</span></div></div>
+      <div class="livro-card"><div class="livro-thumb" style="background:var(--avat-green-light)"><i class="ti ti-topology-star" style="font-size:20px;color:#0F6E56;"></i></div><div class="livro-info"><h4>Redes de Computadores</h4><p>Tanenbaum · PDF · 5ª ed.</p><span class="tag green">Tecnologia</span></div></div>
+      <div class="livro-card"><div class="livro-thumb" style="background:rgba(225,29,72,0.12)"><i class="ti ti-users" style="font-size:20px;color:#991B1B;"></i></div><div class="livro-info"><h4>Gestão de Projetos</h4><p>PMI · PDF · 6ª ed.</p><span class="tag" style="background:rgba(225,29,72,0.15);color:#991B1B;">Administração</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DOCUMENTOS ===== -->
+<div class="screen" id="screen-docs">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Documentos</span></div>
+    <div class="section-title">Solicitar documento</div>
+    <div class="grid-2">
+      <div class="card doc-item"><div class="doc-left"><i class="ti ti-file-certificate"></i><div><div class="doc-name">Histórico Escolar</div><div class="doc-meta">Emitido pela secretaria</div></div></div><button type="button" class="status-btn">Solicitar</button></div>
+      <div class="card doc-item"><div class="doc-left"><i class="ti ti-id-badge"></i><div><div class="doc-name">Declaração de Matrícula</div><div class="doc-meta">Atualizada automaticamente</div></div></div><button type="button" class="status-btn">Solicitar</button></div>
+      <div class="card doc-item"><div class="doc-left"><i class="ti ti-layout-list"></i><div><div class="doc-name">Grade Curricular</div><div class="doc-meta">Estrutura do curso</div></div></div><button type="button" class="status-btn">Solicitar</button></div>
+      <div class="card doc-item"><div class="doc-left"><i class="ti ti-award"></i><div><div class="doc-name">Certificados</div><div class="doc-meta">Cursos e atividades</div></div></div><button type="button" class="status-btn">Solicitar</button></div>
+    </div>
+    <div class="section-title">Acompanhamento de solicitações</div>
+    <div class="card">
+      <div class="doc-item"><div class="doc-left"><i class="ti ti-file-certificate" style="color:var(--avat-purple);"></i><div><div class="doc-name">Histórico Escolar</div><div class="doc-meta">Solicitado em 10/07/2025</div></div></div><span class="status-pill status-ok">Emitido</span></div>
+      <div class="doc-item"><div class="doc-left"><i class="ti ti-id-badge" style="color:var(--avat-purple);"></i><div><div class="doc-name">Declaração de Matrícula</div><div class="doc-meta">Solicitado em 14/07/2025</div></div></div><span class="status-pill status-pending">Em análise</span></div>
+      <div class="doc-item"><div class="doc-left"><i class="ti ti-award" style="color:var(--avat-purple);"></i><div><div class="doc-name">Certificado de Extensão</div><div class="doc-meta">Solicitado em 05/07/2025</div></div></div><span class="status-pill status-ok">Emitido</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CALENDÁRIO ===== -->
+<div class="screen" id="screen-calendario">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Calendário Acadêmico</span></div>
+    <div class="grid-2">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <button type="button" style="border:none;background:none;color:var(--avat-purple);cursor:pointer;font-size:18px;">‹</button>
+          <span style="font-weight:600;font-size:14px;">Julho 2025</span>
+          <button type="button" style="border:none;background:none;color:var(--avat-purple);cursor:pointer;font-size:18px;">›</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-header-day">Dom</div><div class="cal-header-day">Seg</div><div class="cal-header-day">Ter</div><div class="cal-header-day">Qua</div><div class="cal-header-day">Qui</div><div class="cal-header-day">Sex</div><div class="cal-header-day">Sáb</div>
+          <div class="cal-day other"></div><div class="cal-day">1</div><div class="cal-day">2</div><div class="cal-day">3</div><div class="cal-day">4</div><div class="cal-day">5</div><div class="cal-day">6</div>
+          <div class="cal-day">7</div><div class="cal-day">8</div><div class="cal-day event">9</div><div class="cal-day">10</div><div class="cal-day">11</div><div class="cal-day">12</div><div class="cal-day">13</div>
+          <div class="cal-day">14</div><div class="cal-day">15</div><div class="cal-day today">16</div><div class="cal-day">17</div><div class="cal-day">18</div><div class="cal-day">19</div><div class="cal-day">20</div>
+          <div class="cal-day">21</div><div class="cal-day">22</div><div class="cal-day">23</div><div class="cal-day">24</div><div class="cal-day">25</div><div class="cal-day event">26</div><div class="cal-day">27</div>
+          <div class="cal-day event">28</div><div class="cal-day event">29</div><div class="cal-day event">30</div><div class="cal-day">31</div>
+        </div>
+        <div class="cal-legend">
+          <div class="cal-dot" style="background:var(--avat-purple)"></div><span>Hoje</span>
+          <div class="cal-dot" style="background:var(--avat-green)"></div><span>Evento/Prova</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-calendar-event"></i> Eventos de Julho</div>
+        <div class="event-item"><div class="event-date"><span class="day">09</span><span class="month">jul</span></div><div class="event-info"><h4>Semana da Tecnologia</h4><p>Evento acadêmico · Auditório</p></div></div>
+        <div class="event-item"><div class="event-date" style="background:rgba(61,220,151,.15)"><span class="day" style="color:#0F6E56">15</span><span class="month" style="color:#0F6E56">jul</span></div><div class="event-info"><h4>Recesso acadêmico</h4><p>15 a 19 de julho</p></div></div>
+        <div class="event-item"><div class="event-date"><span class="day">26</span><span class="month">jul</span></div><div class="event-info"><h4>Entrega de Trabalho — LP</h4><p>Via plataforma</p></div></div>
+        <div class="event-item"><div class="event-date"><span class="day">28</span><span class="month">jul</span></div><div class="event-info"><h4>AV2 — Banco de Dados</h4><p>Prova presencial · Sala 301</p></div></div>
+        <div class="event-item"><div class="event-date"><span class="day">30</span><span class="month">jul</span></div><div class="event-info"><h4>AV2 — Engenharia de SW</h4><p>Prova presencial · Sala 205</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DESEMPENHO ===== -->
+<div class="screen" id="screen-desempenho">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Desempenho Acadêmico</span></div>
+    <div class="grid-4">
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);margin-bottom:4px;">Média Geral</div><div style="font-size:28px;font-weight:600;color:var(--avat-purple);">7,8</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);margin-bottom:4px;">Frequência Geral</div><div style="font-size:28px;font-weight:600;color:var(--avat-green);">89%</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);margin-bottom:4px;">Horas Complementares</div><div style="font-size:28px;font-weight:600;color:var(--avat-purple);">42h</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);margin-bottom:4px;">Disciplinas Concluídas</div><div style="font-size:28px;font-weight:600;color:var(--avat-green);">14</div></div>
+    </div>
+    <div class="section-title">Evolução por disciplina</div>
+    <div class="card">
+      <div class="prog-wrap"><div class="prog-label"><span>Banco de Dados</span><span style="color:var(--avat-purple);font-weight:600;">8,8</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--avat-purple)"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Linguagem de Programação</span><span style="color:var(--avat-green);font-weight:600;">8,2</span></div><div class="prog-bar"><div class="prog-fill" style="width:82%;background:var(--avat-green)"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Redes de Computadores</span><span style="color:#FB923C;font-weight:600;">6,5</span></div><div class="prog-bar"><div class="prog-fill" style="width:65%;background:#FB923C"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Engenharia de Software</span><span style="color:var(--avat-purple);font-weight:600;">8,8</span></div><div class="prog-bar"><div class="prog-fill" style="width:88%;background:var(--avat-purple)"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Matemática Discreta</span><span style="color:#E11D48;font-weight:600;">5,8</span></div><div class="prog-bar"><div class="prog-fill" style="width:58%;background:#E11D48"></div></div></div>
+      <div class="prog-wrap"><div class="prog-label"><span>Gestão de Projetos</span><span style="color:var(--avat-purple);font-weight:600;">8,5</span></div><div class="prog-bar"><div class="prog-fill" style="width:85%;background:var(--avat-purple)"></div></div></div>
+    </div>
+    <div class="section-title" style="margin-top:.5rem;">Horas complementares</div>
+    <div class="card">
+      <div class="prog-wrap">
+        <div class="prog-label"><span>Progresso (42h / 120h exigidas)</span><span style="color:var(--avat-purple);font-weight:600;">35%</span></div>
+        <div class="prog-bar" style="height:12px;"><div class="prog-fill" style="width:35%;background:var(--avat-purple)"></div></div>
+      </div>
+      <p style="font-size:12px;color:var(--avat-text-muted);margin-top:6px;">Você ainda precisa de 78h para concluir as atividades complementares.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PERFIL ===== -->
+<div class="screen" id="screen-perfil">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Perfil</span></div>
+    <div class="card" style="margin-bottom:1rem;">
+      <div class="perfil-header">
+        <div class="perfil-avatar">JS</div>
+        <div class="perfil-info">
+          <h3>Lucas Gonçalves</h3>
+          <p>Engenharia de Software · 3º Período</p>
+          <span class="tag purple">Aluno ativo</span>
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:.5rem;">Dados pessoais</div>
+      <div class="info-row"><span>CPF</span><span>***.456.789-**</span></div>
+      <div class="info-row"><span>E-mail</span><span>lucas.goncalves@aluno.edu.br</span></div>
+      <div class="info-row"><span>Telefone</span><span>(21) 99999-0000</span></div>
+      <div class="info-row"><span>Matrícula</span><span>2023010345</span></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Dados acadêmicos</div>
+      <div class="info-row"><span>Curso</span><span>Engenharia de Software</span></div>
+      <div class="info-row"><span>Período</span><span>3º · 2025.1</span></div>
+      <div class="info-row"><span>Média geral</span><span style="color:var(--avat-purple);font-weight:600;">7,8</span></div>
+      <div class="info-row"><span>Frequência geral</span><span style="color:var(--avat-green);font-weight:600;">89,3%</span></div>
+      <div class="info-row"><span>Horas complementares</span><span>42h / 120h</span></div>
+      <div class="info-row"><span>Disciplinas concluídas</span><span>14</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CARTEIRA ===== -->
+<div class="screen" id="screen-carteira">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i></button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Carteira Estudantil</span></div>
+    <div class="section-title">Credencial Digital</div>
+    <div class="carteira">
+      <div class="carteira-logo">AVAT · Ambiente Virtual do Aluno Técnico</div>
+      <div class="carteira-avatar"><span>JS</span></div>
+      <h3>Lucas Gonçalves</h3>
+      <p>Engenharia de Software</p>
+      <div class="carteira-row">
+        <div class="carteira-field"><label>Matrícula</label><p>2023010345</p></div>
+        <div class="carteira-field"><label>Período</label><p>3º · 2025.1</p></div>
+        <div class="carteira-field"><label>Validade</label><p>Dez/2025</p></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:1rem;text-align:center;">
+      <i class="ti ti-qrcode" style="font-size:80px;color:var(--avat-purple);"></i>
+      <p style="font-size:12px;color:var(--avat-text-muted);margin-top:6px;">Apresente o QR Code na entrada da instituição</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTIFICAÇÕES ===== -->
+<div class="screen" id="screen-notificacoes">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" class="avatar-btn" data-show="perfil" aria-label="Perfil">JS</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="breadcrumb"><a href="#" data-show="home">Início</a> <i class="ti ti-chevron-right"></i> <span>Notificações</span></div>
+    <div class="section-title">Notificações</div>
+    <div class="card">
+      <div class="notif-item"><div class="notif-icon purple"><i class="ti ti-calendar-event"></i></div><div class="notif-info"><h4>AV2 de Banco de Dados em 12 dias</h4><p>28 de julho · Sala 301 · 19h00</p><div class="notif-time">há 10 minutos</div></div></div>
+      <div class="notif-item"><div class="notif-icon green"><i class="ti ti-file-upload"></i></div><div class="notif-info"><h4>Novo material em Linguagem de Programação</h4><p>Prof. Rafael postou slides da Aula 08</p><div class="notif-time">há 1 hora</div></div></div>
+      <div class="notif-item"><div class="notif-icon amber"><i class="ti ti-alert-triangle"></i></div><div class="notif-info"><h4>Atenção: frequência baixa em Redes</h4><p>Sua frequência está em 76% — limite mínimo: 75%</p><div class="notif-time">ontem</div></div></div>
+      <div class="notif-item"><div class="notif-icon purple"><i class="ti ti-speakerphone"></i></div><div class="notif-info"><h4>Comunicado da coordenação</h4><p>Calendário acadêmico 2025.2 disponível</p><div class="notif-time">2 dias atrás</div></div></div>
+      <div class="notif-item"><div class="notif-icon green"><i class="ti ti-check"></i></div><div class="notif-info"><h4>Documento emitido com sucesso</h4><p>Histórico Escolar disponível para download</p><div class="notif-time">5 dias atrás</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ÁREA DO PROFESSOR ===== -->
+<div class="screen" id="screen-professor">
+  <div class="avat-header">
+    <div class="header-logo">
+      <div class="avat-logo-mark small">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 5L29 11L16 17L3 11L16 5Z" fill="#fff"/>
+          <path d="M9 14.5V21C9 21 11.5 24 16 24C20.5 24 23 21 23 21V14.5" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M27 11V18" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="27" cy="20" r="1.6" fill="#fff"/>
+        </svg>
+      </div>
+      <h2>AVAT</h2>
+    </div>
+    <div class="header-search"><i class="ti ti-search"></i><input type="search" maxlength="100" autocomplete="off" placeholder="Pesquisar turma ou aluno..."></div>
+    <div class="header-icons">
+      <button type="button" class="theme-toggle" data-action="toggle-theme" aria-label="Alternar tema"><i class="ti ti-moon"></i></button>
+      <button type="button" data-show="notificacoes" aria-label="Notificações"><i class="ti ti-bell"></i><span class="notif-dot"></span></button>
+      <button type="button" class="avatar-btn" aria-label="Perfil">CA</button>
+    </div>
+  </div>
+  <div class="avat-content">
+    <div class="welcome-banner" style="background:linear-gradient(120deg,#3DDC97 0%,#0F6E56 100%);">
+      <div><h3>Olá, Prof.ª Thiago Alberto Ramos gabriel!</h3><p>Banco de Dados · 2025.1 · 2 turmas ativas</p></div>
+      <div class="welcome-badge"><p>Total de alunos</p><span>58</span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><i class="ti ti-users"></i> Minhas Turmas</div>
+        <div class="turma-card">
+          <h4>Banco de Dados — Turma A</h4>
+          <p>32 alunos · Noturno · Seg/Qua</p>
+          <div class="turma-btns">
+            <button type="button" class="turma-btn"><i class="ti ti-file-upload"></i> Conteúdo</button>
+            <button type="button" class="turma-btn"><i class="ti ti-user-check"></i> Frequência</button>
+            <button type="button" class="turma-btn"><i class="ti ti-clipboard-list"></i> Notas</button>
+            <button type="button" class="turma-btn"><i class="ti ti-chart-bar"></i> Relatório</button>
+          </div>
+        </div>
+        <div class="turma-card">
+          <h4>Banco de Dados — Turma B</h4>
+          <p>26 alunos · Noturno · Ter/Qui</p>
+          <div class="turma-btns">
+            <button type="button" class="turma-btn"><i class="ti ti-file-upload"></i> Conteúdo</button>
+            <button type="button" class="turma-btn"><i class="ti ti-user-check"></i> Frequência</button>
+            <button type="button" class="turma-btn"><i class="ti ti-clipboard-list"></i> Notas</button>
+            <button type="button" class="turma-btn"><i class="ti ti-chart-bar"></i> Relatório</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title"><i class="ti ti-speakerphone"></i> Avisos da coordenação</div>
+        <div class="aviso-item"><div class="aviso-dot" style="background:var(--avat-purple)"></div><div class="aviso-info"><h4>Reunião pedagógica — 22/07</h4><p>Sala de reuniões · 18h00</p></div></div>
+        <div class="aviso-item"><div class="aviso-dot"></div><div class="aviso-info"><h4>Prazo para lançamento de AV1</h4><p>Encerra em 18/07/2025</p></div></div>
+        <div class="aviso-item"><div class="aviso-dot" style="background:#FB923C"></div><div class="aviso-info"><h4>Semana de Avaliações AV2</h4><p>28 jul – 02 ago — confirmar data</p></div></div>
+      </div>
+    </div>
+
+    <div class="section-title">Lançamento de Notas — Turma A</div>
+    <div class="card" style="overflow-x:auto;">
+      <table class="avat-table" id="notas-prof-table">
+        <thead><tr><th>Aluno</th><th>AV1</th><th>AV2</th><th>AV3</th><th>Média Automática</th></tr></thead>
+        <tbody id="notas-tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="section-title" style="margin-top:.75rem;">Frequência — Turma A · Aula de hoje</div>
+    <div class="card">
+      <div class="freq-aluno"><span>Lucas Gonçalves</span><div class="freq-toggle"><button type="button" class="freq-btn-p">P</button><button type="button" class="freq-btn-f">F</button></div></div>
+      <div class="freq-aluno"><span>Ingrid Torres</span><div class="freq-toggle"><button type="button" class="freq-btn-p">P</button><button type="button" class="freq-btn-f">F</button></div></div>
+      <div class="freq-aluno"><span>Yvin Gabriel</span><div class="freq-toggle"><button type="button" class="freq-btn-p">P</button><button type="button" class="freq-btn-f">F</button></div></div>
+      <div class="freq-aluno"><span>Gustavo Lisboa</span><div class="freq-toggle"><button type="button" class="freq-btn-p">P</button><button type="button" class="freq-btn-f">F</button></div></div>
+      <div class="freq-aluno"><span>Maria Júlia</span><div class="freq-toggle"><button type="button" class="freq-btn-p">P</button><button type="button" class="freq-btn-f">F</button></div></div>
+      <div style="margin-top:10px;"><button type="button" style="padding:8px 20px;background:var(--avat-purple);color:#fff;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;">Salvar frequência</button></div>
+    </div>
+
+    <div class="section-title" style="margin-top:.75rem;">Relatório da Turma A</div>
+    <div class="grid-4">
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);">Média da turma</div><div style="font-size:22px;font-weight:600;color:var(--avat-purple);">7,4</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);">Freq. média</div><div style="font-size:22px;font-weight:600;color:var(--avat-green);">87%</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);">Em risco</div><div style="font-size:22px;font-weight:600;color:#E11D48;">4</div></div>
+      <div class="card" style="text-align:center;"><div style="font-size:11px;color:var(--avat-text-muted);">Aprovados</div><div style="font-size:22px;font-weight:600;color:var(--avat-green);">28</div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- fim avat-shell -->
+
+<script src="script.js"></script>
+</body>
+</html>
